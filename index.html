@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hellocal: Find your person, in real life. Coming soon to South Jersey &amp; Philly</title>
+    <meta name="description" content="Hellocal is the dating app built to get you off the app: real people, honest profiles, and real plans nearby. Coming soon to South Jersey & Philly. Free while we're in beta." />
+
+    <!-- Link preview. Replace https://YOUR-DOMAIN with the real domain (previews need full URLs). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Hellocal" />
+    <meta property="og:title" content="Hellocal: Find your person, in real life." />
+    <meta property="og:description" content="The dating app built to get you off the app. Coming soon to South Jersey & Philly. Free while we're in beta." />
+    <meta property="og:url" content="https://YOUR-DOMAIN/" />
+    <meta property="og:image" content="https://YOUR-DOMAIN/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Hellocal: Find your person, in real life. Coming soon to South Jersey and Philly." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="canonical" href="https://YOUR-DOMAIN/" />
+
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="bar">
+        <a class="logo" href="index.html">hel<span>local</span></a>
+    </header>
+
+    <main class="wrap">
+        <section class="intro">
+            <p class="kicker">Coming soon to South Jersey &amp; Philly</p>
+            <h1>Find your person, in real life.</h1>
+            <p class="lead">Say hi to someone local. Hellocal is the dating app built to get you off the app: real people, honest profiles, and real plans nearby.</p>
+        </section>
+
+        <section class="features">
+            <ul class="feature-list">
+                <li><strong>Real photos of real people.</strong> Every profile shows a clear face and a full-length photo, and we check that every photo is the same person.</li>
+                <li><strong>Everyone knows why they're here.</strong> Looking for something serious, something casual, or someone to do things with? Pick it up front, so expectations match from the first hello.</li>
+                <li><strong>Your inbox stays respectful.</strong> Crude or creepy messages get held back before they ever reach you, and you decide how strict that is.</li>
+                <li><strong>Bad actors don't stick around.</strong> Three reports and they're out. No second chances for people who make it weird.</li>
+                <li><strong>Matches that fit how you live.</strong> Tell us your dealbreakers once and stop wading through people who were never right for you.</li>
+                <li><strong>Less texting, more actual dates.</strong> Hellocal suggests local events and things to do, so a good conversation turns into a real plan.</li>
+                <li><strong>Free while we're in beta.</strong> Get in early, help shape it, pay nothing.</li>
+            </ul>
+        </section>
+
+        <aside class="card">
+            <p class="kicker">Get in first</p>
+            <h2>Be one of the first locals in.</h2>
+            <p class="note">Free during beta. One email when you can sign up.</p>
+
+            <form id="waitlist" novalidate>
+                <!-- Honeypot: people never see this; bots fill it in. -->
+                <div class="honeypot" aria-hidden="true">
+                    <label for="company">Company</label>
+                    <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+                </div>
+
+                <label class="label" for="email">Email</label>
+                <input class="input" id="email" name="email" type="email" maxlength="254" required
+                       autocomplete="email" inputmode="email" placeholder="you@email.com"
+                       pattern="[^@\s]+@[^@\s]+\.[^@\s]{2,}" title="Enter a real email address."
+                       aria-describedby="email-error" />
+                <p class="error" id="email-error" hidden></p>
+
+                <label class="label" for="zip">Zip code</label>
+                <input class="input zip" id="zip" name="zip" type="text" maxlength="5" required
+                       autocomplete="postal-code" inputmode="numeric" placeholder="08096"
+                       pattern="(?!000)[0-9]{5}" title="Enter your 5-digit zip code."
+                       aria-describedby="zip-error" />
+                <p class="error" id="zip-error" hidden></p>
+
+                <button class="btn-primary" type="submit" id="submit">Tell me when it opens</button>
+                <p class="error" id="form-error" role="alert" hidden></p>
+                <p class="fine">We only use your email to tell you when Hellocal opens. <a href="privacy.html">Privacy</a></p>
+            </form>
+        </aside>
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+        (() => {
+            const cfg = window.HELLOCAL_CONFIG || {};
+            const form = document.getElementById('waitlist');
+            const button = document.getElementById('submit');
+            const formError = document.getElementById('form-error');
+
+            const fields = [
+                { input: form.email, error: document.getElementById('email-error') },
+                { input: form.zip, error: document.getElementById('zip-error') },
+            ];
+
+            // Same rules as the database (supabase/waitlist.sql), checked here first so mistakes show right away.
+            const check = ({ input, error }) => {
+                input.value = input.id === 'zip'
+                    ? input.value.replace(/\D/g, '').slice(0, 5)
+                    : input.value.trim();
+                const ok = input.checkValidity();
+                input.classList.toggle('is-invalid', !ok);
+                error.hidden = ok;
+                if (!ok) error.textContent = input.title;
+                return ok;
+            };
+
+            fields.forEach(f => {
+                f.input.addEventListener('blur', () => { if (f.input.value) check(f); });
+                f.input.addEventListener('input', () => { if (!f.error.hidden) check(f); });
+            });
+
+            const goToThanks = (email, already, zip) => {
+                try { sessionStorage.setItem('hellocal-signup', JSON.stringify({ email, already, zip })); } catch { /* private mode */ }
+                window.location.href = 'thanks.html';
+            };
+
+            const showError = message => {
+                formError.textContent = message;
+                formError.hidden = false;
+                button.disabled = false;
+                button.textContent = 'Tell me when it opens';
+            };
+
+            form.addEventListener('submit', async e => {
+                e.preventDefault();
+                formError.hidden = true;
+
+                // Bots fill the hidden field: act like it worked, store nothing.
+                if (form.company.value) { goToThanks('', false, ''); return; }
+
+                const results = fields.map(check);
+                if (results.includes(false)) {
+                    fields[results.indexOf(false)].input.focus();
+                    return;
+                }
+
+                const email = form.email.value.toLowerCase();
+                const zip = form.zip.value;
+
+                button.disabled = true;
+                button.textContent = 'Adding you…';
+
+                try {
+                    const response = await fetch(`${cfg.supabaseUrl}/rest/v1/waitlist`, {
+                        method: 'POST',
+                        headers: {
+                            // New publishable keys (sb_publishable_...) go in the apikey header only;
+                            // old-style anon keys (JWTs, start with eyJ) also go in Authorization.
+                            'apikey': cfg.supabaseAnonKey,
+                            ...(cfg.supabaseAnonKey.startsWith('eyJ') ? { 'Authorization': `Bearer ${cfg.supabaseAnonKey}` } : {}),
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=minimal',      // insert-only: we can't (and don't need to) read the row back
+                        },
+                        body: JSON.stringify({ email, zip }),
+                    });
+
+                    if (response.ok) { goToThanks(email, false, zip); return; }
+
+                    const body = await response.json().catch(() => ({}));
+                    if (body.code === '23505') { goToThanks(email, true, zip); return; }        // already on the list
+                    if (body.code === '23514') { showError('Check your email and zip code and try again.'); return; }  // failed a database check
+
+                    showError('Something went wrong on our end. Try again in a minute.');
+                } catch {
+                    showError("Couldn't reach the server. Check your connection and try again.");
+                }
+            });
+        })();
+    </script>
+</body>
+</html>

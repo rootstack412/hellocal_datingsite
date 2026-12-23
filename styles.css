@@ -1,0 +1,250 @@
+/* Hellocal coming-soon site. Same tokens and look as the app's spark.css. */
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+    --rose:       #D2392C;
+    --rose-light: #FDECEA;
+    --rose-dark:  #A82A20;
+    --sand:       #F4F6FA;
+    --ink:        #1B2340;
+    --ink-soft:   #3D4766;
+    --ink-muted:  #646C88;
+    --ivory:      #FFFFFF;
+    --border:     #E3E7EF;
+}
+
+body {
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    background: var(--sand);
+    min-height: 100vh;
+}
+
+a { color: var(--rose-dark); }
+
+/* ---------- Header ---------- */
+.bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 22px 28px;
+}
+.logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--ink);
+    text-decoration: none;
+}
+.logo span { color: var(--rose); }
+
+/* ---------- Shared text ---------- */
+.kicker {
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--rose-dark);
+    margin-bottom: 12px;
+}
+.lead {
+    font-size: 18px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    max-width: 38em;
+    margin-bottom: 28px;
+}
+.note {
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-bottom: 18px;
+    line-height: 1.4;
+}
+.fine {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+    margin-top: 12px;
+}
+
+/* ---------- Landing page ---------- */
+.wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(280px, 380px);
+    grid-template-areas:
+        "intro card"
+        "list card";
+    column-gap: 48px;
+    row-gap: 28px;
+    align-items: start;
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 12px 28px 72px;
+}
+.intro { grid-area: intro; }
+.features { grid-area: list; }
+.intro h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+}
+.feature-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+.feature-list li {
+    position: relative;
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.45;
+}
+.feature-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--rose);
+}
+.feature-list li strong {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 2px;
+}
+
+/* ---------- Card (form and thank-you) ---------- */
+.card {
+    grid-area: card;
+    background: var(--ivory);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    padding: 28px 24px 24px;
+    position: sticky;
+    top: 24px;
+}
+.card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 400;
+    line-height: 1.15;
+    margin-bottom: 8px;
+}
+.label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+}
+.input {
+    width: 100%;
+    border: 0.5px solid var(--border);
+    background: var(--sand);
+    border-radius: 12px;
+    padding: 14px;
+    font-size: 16px;               /* 16px stops iPhones from zooming into the field */
+    font-family: 'DM Sans', sans-serif;
+    color: var(--ink);
+    margin-bottom: 12px;
+}
+.input:focus { outline: none; border-color: var(--rose); background: white; }
+.input.is-invalid { border-color: var(--rose); background: var(--rose-light); }
+.zip { max-width: 160px; letter-spacing: 0.08em; }
+.error {
+    color: var(--rose-dark);
+    font-size: 13px;
+    margin: -4px 0 12px;
+}
+.btn-primary {
+    width: 100%;
+    background: var(--rose);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: background 0.2s;
+}
+.btn-primary:hover { background: var(--rose-dark); }
+.btn-primary:disabled { opacity: 0.7; cursor: wait; }
+
+/* Honeypot: off-screen, people never see it. */
+.honeypot {
+    position: absolute;
+    left: -9999px;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+/* ---------- Thank-you page ---------- */
+.narrow {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 24px 20px 72px;
+}
+.narrow .card { position: static; padding: 32px 28px 28px; }
+.narrow .lead { font-size: 16px; margin-bottom: 18px; }
+.section {
+    border-top: 0.5px solid var(--border);
+    padding-top: 18px;
+    margin-top: 6px;
+}
+.steps {
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15px;
+    line-height: 1.45;
+    margin-bottom: 20px;
+}
+
+/* ---------- Privacy page ---------- */
+.prose {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 12px 28px 72px;
+    line-height: 1.6;
+    font-size: 16px;
+}
+.prose h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.1;
+    margin-bottom: 6px;
+}
+.prose h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 400;
+    margin: 28px 0 8px;
+}
+.prose ul { padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+
+/* ---------- Phones ---------- */
+@media (max-width: 800px) {
+    .wrap {
+        grid-template-columns: 1fr;
+        grid-template-areas: "intro" "card" "list";
+        padding: 8px 20px 48px;
+    }
+    .intro h1 { font-size: 40px; }
+    .card { position: static; }
+    .bar { padding: 18px 20px; }
+}

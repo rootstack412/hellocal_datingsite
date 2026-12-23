@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>You're on the list | Hellocal</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="bar">
+        <a class="logo" href="index.html">hel<span>local</span></a>
+    </header>
+
+    <main class="narrow">
+        <div class="card">
+            <p class="kicker">You're on the list</p>
+            <h2 id="headline">Thanks for saying hi.</h2>
+            <p class="lead" id="message">We'll send you one email when the beta opens. No newsletters, no spam.</p>
+
+            <p class="note" id="outside" hidden>We're starting in South Jersey and Philly. You're a little outside that for now, but you're on the list, and signups like yours tell us where to go next.</p>
+
+            <div class="section">
+                <p class="label">What happens next</p>
+                <ol class="steps">
+                    <li>We open the beta to the first locals on the list.</li>
+                    <li>You get one email with a link to create your profile.</li>
+                    <li>It's free for everyone during the beta.</li>
+                </ol>
+            </div>
+
+            <div class="section">
+                <p class="note">Know someone local who's over the apps? The more people near you sign up, the sooner we open there.</p>
+                <button class="btn-primary" type="button" id="share">Share Hellocal</button>
+                <p class="fine" id="share-done" hidden>Link copied. Paste it anywhere.</p>
+            </div>
+
+            <p class="fine"><a href="index.html">Back to the home page</a> · <a href="privacy.html">Privacy</a></p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+        (() => {
+            // Filled in by the signup form. Shows the generic message if it's missing (e.g. opened directly).
+            let signup = {};
+            try { signup = JSON.parse(sessionStorage.getItem('hellocal-signup') || '{}'); } catch { /* private mode */ }
+
+            const strong = text => { const b = document.createElement('strong'); b.textContent = text; return b; };
+            const message = document.getElementById('message');
+
+            if (signup.already) {
+                document.getElementById('headline').textContent = "You're already in.";
+                message.replaceChildren('We already had ', strong(signup.email), ", so there's nothing else to do. We'll email you once when Hellocal opens.");
+            } else if (signup.email) {
+                message.replaceChildren("We'll send one email to ", strong(signup.email), ' when the beta opens. No newsletters, no spam.');
+            }
+
+            // First launch area: New Jersey (07xxx, 08xxx) and the Philadelphia area (190xx, 191xx).
+            const zip = signup.zip || '';
+            const inArea = !zip || /^(07|08|190|191)/.test(zip);
+            document.getElementById('outside').hidden = inArea;
+
+            // Phones get the share sheet; computers copy the link. If neither works
+            // (e.g. the page was opened as a local file), show the link to copy by hand.
+            const shareUrl = (window.HELLOCAL_CONFIG && window.HELLOCAL_CONFIG.siteUrl)
+                || (location.protocol.startsWith('http') ? location.origin + '/' : '');
+            const done = document.getElementById('share-done');
+            const showLink = () => {
+                done.textContent = shareUrl ? 'Copy this link: ' + shareUrl : 'Sharing works once the site is live.';
+                done.hidden = false;
+            };
+
+            document.getElementById('share').addEventListener('click', async () => {
+                if (!shareUrl) return showLink();
+                if (navigator.share) {
+                    try {
+                        await navigator.share({ title: 'Hellocal', text: 'Find your person, in real life. Coming soon to South Jersey & Philly.', url: shareUrl });
+                        return;
+                    } catch (e) {
+                        if (e && e.name === 'AbortError') return; // closed the share sheet
+                    }
+                }
+                try {
+                    await navigator.clipboard.writeText(shareUrl);
+                    done.textContent = 'Link copied. Paste it anywhere.';
+                    done.hidden = false;
+                } catch {
+                    showLink();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
