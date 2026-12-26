@@ -54,8 +54,9 @@
             <form id="waitlist" novalidate>
                 <!-- Honeypot: people never see this; bots fill it in. -->
                 <div class="honeypot" aria-hidden="true">
-                    <label for="company">Company</label>
-                    <input id="company" name="company" type="text" tabindex="-1" autocomplete="off" />
+                    <!-- Bot trap. A name autofill never recognizes: Chrome fills fields called "company" even with autocomplete off. -->
+                    <label for="contact_me_by_fax_only">Leave this empty</label>
+                    <input id="contact_me_by_fax_only" name="contact_me_by_fax_only" type="text" tabindex="-1" autocomplete="off" />
                 </div>
 
                 <label class="label" for="email">Email</label>
@@ -126,7 +127,7 @@
                 formError.hidden = true;
 
                 // Bots fill the hidden field: act like it worked, store nothing.
-                if (form.company.value) { goToThanks('', false, ''); return; }
+                if (form.contact_me_by_fax_only.value) { goToThanks('', false, ''); return; }
 
                 const results = fields.map(check);
                 if (results.includes(false)) {
