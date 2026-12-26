@@ -250,9 +250,11 @@ a { color: var(--rose-dark); }
 }
 
 /* Optional "I'm a / interested in" pair */
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.pair > div:last-child { grid-column: 1 / -1; max-width: calc(50% - 5px); }   /* age on its own row, same width as one column */
+.optional-head { margin-top: 4px; }
 select.input { appearance: none; -webkit-appearance: none; cursor: pointer; padding-right: 34px;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23646C88' stroke-width='1.6' fill='none'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 14px center; }
 .optional { font-weight: 400; color: var(--muted, #646C88); font-size: 0.85em; text-transform: none; letter-spacing: 0; }
-@media (max-width: 380px) { .pair { grid-template-columns: 1fr; } }
+@media (max-width: 340px) { .pair { grid-template-columns: 1fr; } .pair > div:last-child { max-width: none; } }

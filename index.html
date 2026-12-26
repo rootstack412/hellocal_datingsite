@@ -74,9 +74,10 @@
                 <p class="error" id="zip-error" hidden></p>
 
                 <!-- Optional: helps us open in areas with the right mix of people. -->
+                <p class="label optional-head">Help us launch near you <span class="optional">optional</span></p>
                 <div class="pair">
                     <div>
-                        <label class="label" for="gender">I'm a <span class="optional">optional</span></label>
+                        <label class="label" for="gender">I'm a</label>
                         <select class="input" id="gender" name="gender">
                             <option value="">Choose</option>
                             <option value="woman">Woman</option>
@@ -85,7 +86,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="label" for="seeking">Interested in <span class="optional">optional</span></label>
+                        <label class="label" for="seeking">Interested in</label>
                         <select class="input" id="seeking" name="seeking">
                             <option value="">Choose</option>
                             <option value="women">Women</option>
@@ -93,11 +94,22 @@
                             <option value="everyone">Everyone</option>
                         </select>
                     </div>
+                    <div>
+                        <label class="label" for="age">Age</label>
+                        <select class="input" id="age" name="age">
+                            <option value="">Choose</option>
+                            <option value="18-24">18–24</option>
+                            <option value="25-34">25–34</option>
+                            <option value="35-44">35–44</option>
+                            <option value="45-54">45–54</option>
+                            <option value="55+">55+</option>
+                        </select>
+                    </div>
                 </div>
 
                 <button class="btn-primary" type="submit" id="submit">Tell me when it opens</button>
                 <p class="error" id="form-error" role="alert" hidden></p>
-                <p class="fine">We only use this to tell you when Hellocal opens and decide where to open first. <a href="privacy.html">Privacy</a></p>
+                <p class="fine">Hellocal is 18+. We only use this to tell you when Hellocal opens and decide where to open first. <a href="privacy.html">Privacy</a></p>
             </form>
         </aside>
     </main>
@@ -161,6 +173,7 @@
                 const zip = form.zip.value;
                 const gender = form.gender.value || null;     // optional
                 const seeking = form.seeking.value || null;   // optional
+                const age_range = form.age.value || null;      // optional
 
                 button.disabled = true;
                 button.textContent = 'Adding you…';
@@ -176,7 +189,7 @@
                             'Content-Type': 'application/json',
                             'Prefer': 'return=minimal',      // insert-only: we can't (and don't need to) read the row back
                         },
-                        body: JSON.stringify({ email, zip, gender, seeking }),
+                        body: JSON.stringify({ email, zip, gender, seeking, age_range }),
                     });
 
                     if (response.ok) { goToThanks(email, false, zip); return; }
