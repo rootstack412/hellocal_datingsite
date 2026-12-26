@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <title>Unsubscribe | Hellocal</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+    <header class="bar">
+        <a class="logo" href="index.html">hel<span>local</span></a>
+    </header>
+
+    <main class="narrow">
+        <div class="card">
+            <p class="kicker">Unsubscribe</p>
+            <h2 id="headline">Leave the waitlist?</h2>
+            <p class="lead" id="message">This removes your email and zip code from the Hellocal list. You won't get the launch email.</p>
+
+            <!-- A button, not an automatic removal: email scanners open links, and we don't want them unsubscribing people. -->
+            <button class="btn-primary" type="button" id="confirm">Remove me from the list</button>
+            <p class="error" id="error" role="alert" hidden></p>
+
+            <p class="fine"><a href="index.html">Back to the home page</a> · <a href="privacy.html">Privacy</a></p>
+        </div>
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+        (() => {
+            const cfg = window.HELLOCAL_CONFIG || {};
+            const token = new URLSearchParams(location.search).get('t') || '';
+            const headline = document.getElementById('headline');
+            const message = document.getElementById('message');
+            const button = document.getElementById('confirm');
+            const error = document.getElementById('error');
+
+            const finish = (title, text) => {
+                headline.textContent = title;
+                message.textContent = text;
+                button.hidden = true;
+                error.hidden = true;
+            };
+
+            if (!/^[0-9a-f-]{36}$/i.test(token)) {
+                finish("That link doesn't look right.", 'Use the unsubscribe link from your Hellocal email.');
+                return;
+            }
+
+            button.addEventListener('click', async () => {
+                button.disabled = true;
+                button.textContent = 'Removing…';
+                error.hidden = true;
+                try {
+                    const response = await fetch(`${cfg.supabaseUrl}/rest/v1/rpc/unsubscribe`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'apikey': cfg.supabaseAnonKey,
+                            ...(String(cfg.supabaseAnonKey).startsWith('eyJ') ? { 'Authorization': `Bearer ${cfg.supabaseAnonKey}` } : {}),
+                        },
+                        body: JSON.stringify({ token }),
+                    });
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const removed = await response.json();
+                    if (removed) finish("You're off the list.", "We've deleted your email and zip code. Sorry to see you go.");
+                    else finish("You're already off the list.", "There's nothing else to do.");
+                } catch {
+                    button.disabled = false;
+                    button.textContent = 'Remove me from the list';
+                    error.textContent = 'Something went wrong on our end. Try again in a minute.';
+                    error.hidden = false;
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
